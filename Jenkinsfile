@@ -14,10 +14,20 @@ pipeline {
 
         stage('NPM Dependency Audit') {
             steps {
-                sh '''
-                    npm audit --audit-level=critical
-                    echo $?
-                '''
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                    sh 'npm audit --audit-level=critical'
+                }
+            }
+        }
+
+        stage('OWASP Dependency Check') {
+            steps {
+                dependencyCheck additionalArguments: '''
+                    --scan ./
+                    --out ./
+                    --format ALL
+                    --prettyPrint
+                ''', odcInstallation: 'OWASP-DepCheck'
             }
         }
     }
